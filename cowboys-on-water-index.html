@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Cowboys on Water</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{background:#050d1a;color:#e8f4ff;font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;padding-bottom:80px;overflow-x:hidden;}
+  .screen{display:none;}
+  .screen.active{display:block;}
+
+  /* TAB BAR */
+  .tab-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(5,13,26,0.97);border-top:1px solid rgba(111,231,255,0.2);display:flex;justify-content:space-around;align-items:center;padding:6px 0 8px;z-index:999;backdrop-filter:blur(12px);}
+  .tab{background:none;border:none;color:#5a7a9a;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 6px;border-radius:10px;transition:all 0.2s;min-width:0;}
+  .tab-icon{font-size:20px;line-height:1;}
+  .tab-label{font-size:9px;font-weight:600;letter-spacing:0.3px;white-space:nowrap;}
+  .tab.tabon{color:#FF00E5;}
+  .tab.tabon .tab-label{color:#FF00E5;}
+
+  /* COMMON */
+  .screen-inner{max-width:430px;margin:0 auto;padding:0;}
+  .hero-header{background:linear-gradient(135deg,#0a0f2e 0%,#0d1f3c 50%,#0a0f1e 100%);padding:48px 20px 28px;text-align:center;position:relative;overflow:hidden;}
+  .hero-header::before{content:'';position:absolute;top:-60px;left:-60px;width:260px;height:260px;background:radial-gradient(circle,rgba(255,0,229,0.18) 0%,transparent 70%);pointer-events:none;}
+  .hero-header::after{content:'';position:absolute;bottom:-40px;right:-40px;width:200px;height:200px;background:radial-gradient(circle,rgba(111,231,255,0.15) 0%,transparent 70%);pointer-events:none;}
+  .wordmark{font-size:26px;font-weight:900;letter-spacing:-0.5px;background:linear-gradient(90deg,#FF00E5,#6FE7FF);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .wordmark-sub{font-size:11px;color:rgba(111,231,255,0.7);letter-spacing:2px;text-transform:uppercase;margin-top:2px;}
+  .section-title{font-size:16px;font-weight:800;color:#6FE7FF;letter-spacing:0.5px;padding:20px 16px 10px;text-transform:uppercase;}
+  .card{background:rgba(255,255,255,0.04);border:1px solid rgba(111,231,255,0.12);border-radius:16px;margin:0 16px 14px;padding:16px;cursor:pointer;transition:all 0.2s;}
+  .card:active{transform:scale(0.97);background:rgba(255,0,229,0.07);}
+  .btn-primary{background:linear-gradient(135deg,#FF00E5,#c000b0);color:#fff;border:none;border-radius:14px;padding:14px 28px;font-size:15px;font-weight:800;cursor:pointer;width:100%;letter-spacing:0.3px;transition:all 0.2s;box-shadow:0 4px 20px rgba(255,0,229,0.35);}
+  .btn-primary:active{transform:scale(0.97);}
+  .btn-secondary{background:rgba(111,231,255,0.1);color:#6FE7FF;border:1px solid rgba(111,231,255,0.35);border-radius:14px;padding:12px 20px;font-size:14px;font-weight:700;cursor:pointer;width:100%;transition:all 0.2s;}
+  .btn-secondary:active{background:rgba(111,231,255,0.2);}
+  .badge{display:inline-block;background:linear-gradient(135deg,#FF00E5,#6FE7FF);color:#fff;font-size:10px;font-weight:800;border-radius:20px;padding:2px 8px;letter-spacing:0.5px;}
+  .back-btn{background:none;border:none;color:#6FE7FF;font-size:14px;font-weight:700;cursor:pointer;padding:12px 16px;display:flex;align-items:center;gap:6px;}
+  .divider{height:1px;background:rgba(111,231,255,0.1);margin:4px 16px;}
+  .tag{display:inline-block;background:rgba(111,231,255,0.1);border:1px solid rgba(111,231,255,0.25);color:#6FE7FF;border-radius:20px;font-size:11px;padding:3px 10px;font-weight:600;}
+
+  /* HOME */
+  .home-hero{background:linear-gradient(170deg,#060e20 0%,#0f1f40 40%,#060e20 100%);padding:52px 20px 36px;text-align:center;position:relative;overflow:hidden;}
+  .home-hero::before{content:'';position:absolute;top:-80px;right:-80px;width:300px;height:300px;background:radial-gradient(circle,rgba(255,0,229,0.2) 0%,transparent 65%);}
+  .home-hero::after{content:'';position:absolute;bottom:-60px;left:-60px;width:250px;height:250px;background:radial-gradient(circle,rgba(111,231,255,0.18) 0%,transparent 65%);}
+  .home-logo{font-size:30px;font-weight:900;background:linear-gradient(90deg,#FF00E5,#6FE7FF);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;position:relative;z-index:1;}
+  .home-sub{color:rgba(111,231,255,0.75);font-size:13px;letter-spacing:1.5px;text-transform:uppercase;margin-top:4px;position:relative;z-index:1;}
+  .home-hero-img{font-size:72px;margin:18px 0 12px;position:relative;z-index:1;}
+  .home-tagline{font-size:22px;font-weight:800;color:#fff;line-height:1.3;position:relative;z-index:1;}
+  .home-tagline span{background:linear-gradient(90deg,#FF00E5,#6FE7FF);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px;}
+  .qa-card{background:rgba(255,255,255,0.04);border:1px solid rgba(111,231,255,0.15);border-radius:16px;padding:18px 14px;text-align:center;cursor:pointer;transition:all 0.2s;}
+  .qa-card:active{transform:scale(0.95);background:rgba(255,0,229,0.08);}
+  .qa-icon{font-size:28px;margin-bottom:8px;}
+  .qa-label{font-size:13px;font-weight:700;color:#e8f4ff;}
+  .qa-desc{font-size:11px;color:rgba(111,231,255,0.6);margin-top:3px;}
+  .notif-banner{background:linear-gradient(135deg,rgba(255,0,229,0.15),rgba(111,231,255,0.1));border:1px solid rgba(255,0,229,0.3);border-radius:14px;margin:0 16px 14px;padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;}
+  .notif-banner:active{opacity:0.8;}
+
+  /* SERVICES */
+  .service-card{background:rgba(255,255,255,0.04);border:1px solid rgba(111,231,255,0.12);border-radius:16px;margin:0 16px 14px;overflow:hidden;cursor:pointer;transition:all 0.2s;}
+  .service-card:active{transform:scale(0.97);}
+  .service-img{font-size:48px;background:linear-gradient(135deg,rgba(255,0,229,0.1),rgba(111,231,255,0.08));padding:20px;text-align:center;}
+  .service-body{padding:14px 16px;}
+  .service-name{font-size:17px;font-weight:800;color:#fff;margin-bottom:4px;}
+  .service-desc{font-size:13px;color:rgba(200,220,255,0.7);line-height:1.5;margin-bottom:10px;}
+  .service-footer{display:flex;justify-content:space-between;align-items:center;}
+  .service-price{font-size:20px;font-weight:900;background:linear-gradient(90deg,#FF00E5,#6FE7FF);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .service-dur{font-size:12px;color:rgba(111,231,255,0.6);}
+
+  /* BOOKING */
+  .booking-step{padding:0 16px;}
+  .step-indicator{display:flex;gap:8px;padding:16px;justify-content:center;}
+  .step-dot{width:32px;height:6px;border-radius:3px;background:rgba(111,231,255,0.2);}
+  .step-dot.active{background:linear-gradient(90deg,#FF00E5,#6FE7FF);}
+  .date-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:0 16px 16px;}
+  .date-cell{background:rgba(255,255,255,0.04);border:1px solid rgba(111,231,255,0.1);border-radius:10px;padding:8px 4px;text-align:center;cursor:pointer;transition:all 0.2s;}
+  .date-cell:active,.date-cell.sel{background:linear-gradient(135deg,#FF00E5,#c000b0);border-color:#FF00E5;color:#fff;}
+  .date-cell .day{font-size:9px;color:rgba(111,231,255,0.6);text-transform:uppercase;}
+  .date-cell .num{font-size:15px;font-weight:800;color:#fff;margin-top:2px;}
+  .date-cell.sel .day{color:rgba(255,255,255,0.8);}
+  .time-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:0 16px 16px;}
+  .time-cell{background:rgba(255,255,255,0.04);border:1px solid rgba(111,231,255,0.15);border-radius:12px;padding:12px 8px;text-align:center;cursor:pointer;transition:all 0.2s;font-size:14px;font-weight:700;color:#e8f4ff;}
+  .time-cell:active,.time-cell.sel{background:rgba(111,231,255,0.15);border-color:#6FE7FF;color:#6FE7FF;}
+  .input-field{background:rgba(255,255,255,0.05);border:1px solid rgba(111,231,255,0.2);border-radius:12px;padding:14px 16px;color:#e8f4ff;font-size:15px;width:100%;margin-bottom:12px;outline:none;}
+  .input-field::placeholder{color:rgba(111,231,255,0.4);}
+  .label{font-size:12px;color:#6FE7FF;font-weight:700;letter-spacing:0.5px;margin-bottom:6px;display:block;}
+
+  /* PAYMENT */
+  .payment-summary{background:rgba(255,255,255,0.04);border:1px solid rgba(111,231,255,0.12);border-radius:16px;margin:0 16px 16px;padding:18px;}
+  .pay-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;}
+  .pay-row+.pay-row{border-top:1px solid rgba(111,231,255,0.08);}
+  .pay-label{font-size:14px;color:rgba(200,220,255,0.7);}
+  .pay-value{font-size:14px;font-weight:700;color:#e8f4ff;}
+  .pay-total{font-size:18px;font-weight:900;background:linear-gradient(90deg,#FF00E5,#6FE7FF);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .card-input{background:rgba(255,255,255,0.05);border:1px solid rgba(111,231,255,0.2);border-radius:12px;padding:14px 16px;color:#e8f4ff;font-size:15px;width:100%;margin-bottom:12px;outline:none;display:flex;align-items:center;justify-content:space-between;}
+  .payment-methods{display:flex;gap:10px;padding:0 16px 16px;}
+  .pm-opt{flex:1;background:rgba(255,255,255,0.04);border:1px solid rgba(111,231,255,0.15);border-radius:12px;padding:12px;text-align:center;cursor:pointer;transition:all 0.2s;font-size:22px;}
+  .pm-opt.sel,.pm-opt:active{border-color:#FF00E5;background:rgba(255,0,229,0.1);}
+  .pm-label{font-size:10px;color:rgba(200,220,255,0.6);margin-top:4px;font-weight:600;}
+
+  /* PROFILE */
+  .profile-header{background:linear-gradient(135deg,rgba(255,0,229,0.1),rgba(111,231,255,0.08));margin:0 16px 16px;border-radius:20px;padding:24px;text-align:center;border:1px solid rgba(111,231,255,0.15);}
+  .avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#FF00E5,#6FE7FF);display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 12px;}
+  .profile-name{font-size:20px;font-weight:900;color:#fff;}
+  .profile-email{font-size:13px;color:rgba(111,231,255,0.7);margin-top:4px;}
+  .stat-row{display:flex;gap:12px;margin-top:16px;}
+  .stat-box{flex:1;background:rgba(255,255,255,0.05);border-radius:12px;padding:12px;text-align:center;}
+  .stat-num{font-size:22px;font-weight:900;background:linear-gradient(90deg,#FF00E5,#6FE7FF);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .stat-lbl{font-size:10px;color:rgba(111,231,255,0.6);margin-top:2px;font-weight:600;text-transform:uppercase;}
+  .menu-item{display:flex;align-items:center;gap:14px;padding:16px;cursor:pointer;transition:all 0.2s;}
+  .menu-item:active{background:rgba(255,0,229,0.06);}
+  .menu-icon{font-size:22px;width:36px;text-align:center;}
+  .menu-text{flex:1;}
+  .menu-title{font-size:15px;font-weight:700;color:#e8f4ff;}
+  .menu-desc{font-size:12px;color:rgba(111,231,255,0.5);margin-top:2px;}
+  .menu-arrow{color:rgba(111,231,255,0.4);font-size:18px;}
+
+  /* MAP */
+  .map-placeholder{background:linear-gradient(135deg,#0a1428,#0d2040);border-radius:16px;margin:0 16px;height:220px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(111,231,255,0.15);position:relative;overflow:hidden;cursor:pointer;}
+  .map-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(111,231,255,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(111,231,255,0.06) 1px,transparent 1px);background-size:30px 30px;}
+  .map-pin{font-size:40px;position:relative;z-index:1;}
+  .map-pulse{position:absolute;width:80px;height:80px;border-radius:50%;border:2px solid rgba(255,0,229,0.4);animation:pulse 2s infinite;}
+  .map-pulse2{position:absolute;width:120px;height:120px;border-radius:50%;border:1px solid rgba(255,0,229,0.2);animation:pulse 2s 0.5s infinite;}
+  @keyframes pulse{0%{transform:scale(0.8);opacity:1;}100%{transform:scale(1.3);opacity:0;}}
+  .info-card{background:rgba(255,255,255,0.04);border:1px solid rgba(111,231,255,0.12);border-radius:16px;margin:12px 16px 0;padding:16px;}
+  .info-row{display:flex;gap:12px;align-items:flex-start;padding:8px 0;}
+  .info-row+.info-row{border-top:1px solid rgba(111,231,255,0.08);}
+  .info-icon{font-size:20px;width:28px;flex-shrink:0;}
+  .info-text{font-size:14px;color:rgba(200,220,255,0.8);line-height:1.5;}
+  .info-text strong{color:#6FE7FF;display:block;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px;}
+
+  /* GALLERY */
+  .gallery-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px;}
+  .gallery-item{border-radius:14px;overflow:hidden;aspect-ratio:1;background:linear-gradient(135deg,#0a1428,#0d2040);display:flex;align-items:center;justify-content:center;border:1px solid rgba(111,231,255,0.1);cursor:pointer;transition:all 0.2s;position:relative;}
+  .gallery-item:active{transform:scale(0.97);}
+  .gallery-item.tall{grid-row:span 2;aspect-ratio:auto;}
+  .gal-emoji{font-size:48px;}
+  .gal-label{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(5,13,26,0.9));padding:20px 12px 10px;font-size:12px;font-weight:700;color:#e8f4ff;}
+  .gal-badge{position:absolute;top:10px;right:10px;}
+
+  /* REVIEWS */
+  .rating-hero{text-align:center;padding:20px 16px;background:linear-gradient(135deg,rgba(255,0,229,0.08),rgba(111,231,255,0.06));margin:0 16px;border-radius:16px;border:1px solid rgba(111,231,255,0.12);}
+  .big-rating{font-size:56px;font-weight:900;background:linear-gradient(90deg,#FF00E5,#6FE7FF);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;}
+  .stars{font-size:24px;margin:6px 0;}
+  .rating-count{font-size:13px;color:rgba(111,231,255,0.6);}
+  .review-card{background:rgba(255,255,255,0.04);border:1px solid rgba(111,231,255,0.1);border-radius:16px;margin:0 16px 12px;padding:16px;}
+  .rev-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+  .rev-name{font-size:15px;font-weight:800;color:#fff;}
+  .rev-date{font-size:11px;color:rgba(111,231,255,0.5);}
+  .rev-stars{font-size:14px;margin-bottom:8px;}
+  .rev-text{font-size:14px;color:rgba(200,220,255,0.8);line-height:1.6;}
+  .rev-trip{font-size:12px;color:rgba(111,231,255,0.6);margin-top:8px;font-weight:600;}
+
+  /* REMINDERS / NOTIFICATIONS */
+  .notif-card{background:rgba(255,255,255,0.04);border-left:3px solid #FF00E5;border-radius:0 14px 14px 0;margin:0 16px 12px;padding:14px 16px;cursor:pointer;transition:all 0.2s;}
+  .notif-card:active{background:rgba(255,0,229,0.08);}
+  .notif-card.blue{border-left-color:#6FE7FF;}
+  .notif-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+  .notif-title{font-size:15px;font-weight:800;color:#fff;}
+  .notif-time{font-size:11px;color:rgba(111,231,255,0.5);}
+  .notif-body{font-size:13px;color:rgba(200,220,255,0.75);line-height:1.5;}
+  .toggle-row{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;cursor:pointer;}
+  .toggle-row:active{background:rgba(255,255,255,0.03);}
+  .toggle-info{}
+  .toggle-title{font-size:15px;font-weight:700;color:#e8f4ff;}
+  .toggle-desc{font-size:12px;color:rgba(111,231,255,0.5);margin-top:2px;}
+  .toggle{width:48px;height:26px;background:linear-gradient(135deg,#FF00E5,#c000b0);border-radius:13px;position:relative;cursor:pointer;flex-shrink:0;}
+  .toggle::after{content:'';position:absolute;top:3px;right:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:all 0.2s;}
+  .toggle.off{background:rgba(255,255,255,0.1);}
+  .toggle.off::after{right:auto;left:3px;}
+
+  /* SUCCESS */
+  .success-screen{text-align:center;padding:60px 24px 40px;}
+  .success-icon{font-size:80px;margin-bottom:20px;}
+  .success-title{font-size:26px;font-weight:900;color:#fff;margin-bottom:10px;}
+  .success-sub{font-size:15px;color:rgba(200,220,255,0.7);line-height:1.6;margin-bottom:30px;}
+  .confirm-box{background:rgba(255,255,255,0.04);border:1px solid rgba(111,231,255,0.15);border-radius:16px;padding:18px;text-align:left;margin-bottom:24px;}
+  .conf-row{display:flex;justify-content:space-between;padding:7px 0;}
+  .conf-row+.conf-row{border-top:1px solid rgba(111,231,255,0.08);}
+  .conf-key{font-size:13px;color:rgba(111,231,255,0.6);}
+  .conf-val{font-size:13px;font-weight:700;color:#e8f4ff;}
+</style>
+</head>
+<body>
+
+<!-- TAB BAR -->
+<div class="tab-bar">
+  <button class="tab tabon" id="tab-home" onclick="showScreen('screen-home')"><span class="tab-icon">🏠</span><span class="tab-label">Home</span></button>
+  <button class="tab" id="tab-services" onclick="showScreen('screen-services')"><span class="tab-icon">🛶</span><span class="tab-label">Services</span></button>
+  <button class="tab" id="tab-booking" onclick="showScreen('screen-booking')"><span class="tab-icon">📅</span><span class="tab-label">Book</span></button>
+  <button class="tab" id="tab-gallery" onclick="showScreen('screen-gallery')"><span class="tab-icon">📷</span><span class="tab-label">Gallery</span></button>
+  <button class="tab" id="tab-reviews" onclick="showScreen('screen-reviews')"><span class="tab-icon">⭐</span><span class="tab-label">Reviews</span></button>
+  <button class="tab" id="tab-profile" onclick="showScreen('screen-profile')"><span class="tab-icon">👤</span><span class="tab-label">Profile</span></button>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- SCREEN: HOME -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="screen active" id="screen-home">
+  <div class="screen-inner">
+    <div class="home-hero">
+      <div class="home-logo">Cowboys on Water</div>
+      <div class="home-sub">Whitewater Cowboys</div>
+      <div class="home-hero-img">🤠🌊</div>
+      <div class="home-tagline">Ride the <span>Wildest Rapids</span> in the West</div>
+    </div>
+
+    <div style="padding:16px;">
+      <div class="notif-banner" onclick="showScreen('screen-reminders')">
+        <span style="font-size:24px;">🔔</span>
+        <div style="flex:1;">
+          <div style="font-size:14px;font-weight:800;color:#FF00E5;">Upcoming Trip Tomorrow!</div>
+          <div style="font-size:12px;color:rgba(200,220,255,0.7);">Lower Canyon Rapids — 9:00 AM</div>
+        </div>
+        <span style="color:rgba(111,231,255,0.5);font-size:18px;">›</span>
+      </div>
+    </div>
+
+    <div class="quick-actions">
+      <div class="qa-card" onclick="showScreen('screen-booking')">
+        <div class="qa-icon">📅</div>
+        <div class="qa-label">Book a Trip</div>
+        <div class="qa-desc">Reserve your adventure</div>
+      </div>
+      <div class="qa-card" onclick="showScreen('screen-services')">
+        <div class="qa-icon">🛶</div>
+        <div class="qa-label">Our Services</div>
+        <div class="qa-desc">View all experiences</div>
+      </div>
+      <div class="qa-card" onclick="showScreen('screen-map')">
+        <div class="qa-icon">📍</div>
+        <div class="qa-label">Find Us</div>
+        <div class="qa-desc">Directions & hours</div>
+      </div>
+      <div class="qa-card" onclick="showScreen('screen-reviews')">
+        <div class="qa-icon">⭐</div>
+        <div class="qa-label">Reviews</div>
+        <div class="qa-desc">4.9 · 312 ratings</div>
+      </div>
+    </div>
+
+    <div class="section-title">🔥 Featured Trips</div>
+    <div class="service-card" onclick="showScreen('screen-services')">
+      <div class="service-img">🏄‍♂️</div>
+      <div class="service-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <div class="service-name">Class V Extreme Run</div>
+          <span class="badge">POPULAR</span>
+        </div>
+        <div class="service-desc">Our most thrilling 8-mile descent through roaring Class V rapids. Not for the faint-hearted!</div>
+        <div class="service-footer">
+          <div>
+            <div class="service-price">$149</div>
+            <div class="service-dur">⏱ Half Day · Ages 16+</div>
+          </div>
+          <button class="btn-primary" style="width:auto;padding:10px 20px;font-size:13px;" onclick="showScreen('screen-booking')">Book Now</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">📸 Latest Photos</div>
+    <div style="display:flex;gap:10px;padding:0 16px 20px;overflow-x:auto;">
+      <div style="min-width:110px;height:110px;border-radius:14px;background:linear-gradient(135deg,rgba(255,0,229,0.15),rgba(111,231,255,0.1));border:1px solid rgba(111,231,255,0.15);display:flex;align-items:center;justify-content:center;font-size:40px;cursor:pointer;flex-shrink:0;" onclick="showScreen('screen-gallery')">🌊</div>
+      <div style="min-width:110px;height:110px;border-radius:14px;background:linear-gradient(135deg,rgba(111,231,255,0.12),rgba(255,0,229,0.08));border:1px solid rgba(111,231,255,0.15);display:flex;align-items:center;justify-content:center;font-size:40px;cursor:pointer;flex-shrink:0;" onclick="showScreen('screen-gallery')">🤠</div>
+      <div style="min-width:110px;height:110px;border-radius:14px;background:linear-gradient(135deg,rgba(255,0,229,0.1),rgba(111,231,255,0.12));border:1px solid rgba(111,231,255,0.15);display:flex;align-items:center;justify-content:center;font-size:40px;cursor:pointer;flex-shrink:0;" onclick="showScreen('screen-gallery')">🏔️</div>
+      <div style="min-width:110px;height:110px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(111,231,255,0.15);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#6FE7FF;cursor:pointer;flex-shrink:0;" onclick="showScreen('screen-gallery')">See All →</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- SCREEN: SERVICES -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="screen" id="screen-services">
+  <div class="screen-inner">
+    <div class="hero-header">
+      <div class="wordmark">Cowboys on Water</div>
+      <div class="wordmark-sub">Our Adventures</div>
+    </div>
+
+    <div style="display:flex;gap:8px;padding:16px 16px 4px;overflow-x:auto;">
+      <span class="tag" style="background:rgba(255,0,229,0.15);border-color:rgba(255,0,229,0.4);color:#FF00E5;">All</span>
+      <span class="tag">Rafting</span>
+      <span class="tag">Kayaking</span>
+      <span class="tag">Half Day</span>
+      <span class="tag">Full Day</span>
+    </div>
+
+    <div class="section-title">🛶 All Experiences</div>
+
+    <div class="service-card" onclick="showScreen('screen-booking')">
+      <div class="service-img">🏄‍♂️</div>
+      <div class="service-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><div class="service-name">Class V Extreme Run</div><span class="badge">HOT</span></div>
+        <div class="service-desc">8-mile heart-pounding descent through the wildest Class V rapids. Expert guides, top gear provided.</div>
+        <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;"><span class="tag">Ages 16+</span><span class="tag">Half Day</span><span class="tag">Max 8 riders</span></div>
+        <div class="service-footer">
+          <div><div class="service-price">$149</div><div class="service-dur">⏱ 4 hours</div></div>
+          <button class="btn-primary" style="width:auto;padding:10px 20px;font-size:13px;" onclick="showScreen('screen-booking')">Book Now</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="service-card" onclick="showScreen('screen-booking')">
+      <div class="service-img">🌅</div>
+      <div class="service-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><div class="service-name">Sunset Family Float</div><span class="badge" style="background:linear-gradient(135deg,#6FE7FF,#3ab8d8);color:#050d1a;">FAMILY</span></div>
+        <div class="service-desc">Gentle Class II float perfect for families. Take in gorgeous canyon scenery as the sun sets over the river.</div>
+        <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;"><span class="tag">All Ages</span><span class="tag">Full Day</span><span class="tag">Lunch Incl.</span></div>
+        <div class="service-footer">
+          <div><div class="service-price">$89</div><div class="service-dur">⏱ 6 hours</div></div>
+          <button class="btn-primary" style="width:auto;padding:10px 20px;font-size:13px;" onclick="showScreen('screen-booking')">Book Now</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="service-card" onclick="showScreen('screen-booking')">
+      <div class="service-img">🚣‍♀️</div>
+      <div class="service-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><div class="service-name">Kayak Wild Canyon</div><span class="badge" style="background:rgba(111,231,255,0.2);color:#6FE7FF;">NEW</span></div>
+        <div class="service-desc">Solo kayak adventure through a hidden slot canyon. Skill level intermediate. Gear and instruction provided.</div>
+        <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;"><span class="tag">Ages 14+</span><span class="tag">Half Day</span><span class="tag">Instruction</span></div>
+        <div class="service-footer">
+          <div><div class="service-price">$119</div><div class="service-dur">⏱ 5 hours</div></div>
+          <button class="btn-primary" style="width:auto;padding:10px 20px;font-size:13px;" onclick="showScreen('screen-booking')">Book Now</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="service-card" onclick="showScreen('screen-booking')">
+      <div class="service-img">🏕️</div>
+      <div class="service-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><div class="service-name">2-Day River Camp</div><span class="badge">EPIC</span></div>
+        <div class="service-desc">Overnight camping and rafting adventure. Two days on the river, campfire dinners under the stars.</div>
+        <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;"><span class="tag">Ages 12+</span><span class="tag">Overnight</span><span class="tag">All Meals</span></div>
+        <div class="service-footer">
+          <div><div class="service-price">$299</div><div class="service-dur">⏱ 2 days</div></div>
+          <button class="btn-primary" style="width:auto;padding:10px 20px;font-size:13px;" onclick="showScreen('screen-booking')">Book Now</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="height:10px;"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- SCREEN: BOOKING -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="screen" id="screen-booking">
+  <div class="screen-inner">
+    <div class="hero-header">
+      <div class="wordmark">Cowboys on Water</div>
+      <div class="wordmark-sub">Book Your Adventure</div>
+    </div>
+
+    <div class="step-indicator">
+      <div class="step-dot active"></div>
+      <div class="step-dot active"></div>
+      <div class="step-dot"></div>
+    </div>
+
+    <!-- Trip selector -->
+    <div style="padding:0 16px 8px;">
+      <span class="label">Select Experience</span>
+      <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(111,231,255,0.2);border-radius:12px;overflow:hidden;">
+        <div style="padding:14px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;border-bottom:1px solid rgba(111,231,255,0.1);background:rgba(255,0,229,0.08);">
+          <div><div style="font-size:15px;font-weight:800;color:#fff;">🏄‍♂️ Class V Extreme Run</div><div style="font-size:12px;color:rgba(111,231,255,0.6);">$149 · 4 hours · Ages 16+</div></div>
+          <span style="color:#FF00E5;font-size:18px;">✓</span>
+        </div>
+        <div style="padding:14px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;border-bottom:1px solid rgba(111,231,255,0.1);" onclick="">
+          <div><div style="font-size:15px;font-weight:700;color:#e8f4ff;">🌅 Sunset Family Float</div><div style="font-size:12px;color:rgba(111,231,255,0.6);">$89 · 6 hours · All Ages</div></div>
+        </div>
+        <div style="padding:14px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;" onclick="">
+          <div><div style="font-size:15px;font-weight:700;color:#e8f4ff;">🚣‍♀️ Kayak Wild Canyon</div><div style="font-size:12px;color:rgba(111,231,255,0.6);">$119 · 5 hours · Ages 14+</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">📅 Pick a Date</div>
+    <div class="date-grid">
+      <div class="date-cell"><div class="day">Mon</div><div class="num">14</div></div>
+      <div class="date-cell"><div class="day">Tue</div><div class="num">15</div></div>
+      <div class="date-cell sel"><div class="day">Wed</div><div class="num">16</div></div>
+      <div class="date-cell"><div class="day">Thu</div><div class="num">17</div></div>
+      <div class="date-cell"><div class="day">Fri</div><div class="num">18</div></div>
+      <div class="date-cell"><div class="day">Sat</div><div class="num">19</div></div>
+      <div class="date-cell"><div class="day">Sun</div><div class="num">20</div></div>
+    </div>
+
+    <div class="section-title">⏰ Choose Time</div>
+    <div class="time-grid">
+      <div class="time-cell">7:00 AM</div>
+      <div class="time-cell sel">9:00 AM</div>
+      <div class="time-cell">11:00 AM</div>
+      <div class="time-cell">1:00 PM</div>
+      <div class="time-cell">3:00 PM</div>
+      <div class="time-cell" style="opacity:0.4;">5:00 PM</div>
+    </div>
+
+    <div class="section-title">👥 Riders</div>
+    <div style="display:flex;align-items:center;gap:16px;padding:0 16px 16px;">
+      <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(111,231,255,0.2);border-radius:12px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#FF00E5;cursor:pointer;">−</div>
+      <div style="font-size:28px;font-weight:900;color:#fff;min-width:40px;text-align:center;">4</div>
+      <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(111,231,255,0.2);border-radius:12px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#FF00E5;cursor:pointer;">+</div>
+      <div style="font-size:13px;color:rgba(111,231,255,0.6);">Max 8 riders</div>
+    </div>
+
+    <div class="section-title">👤 Contact Info</div>
+    <div class="booking-step">
+      <span class="label">Full Name</span>
+      <input class="input-field" type="text" placeholder="Jake Maverick" />
+      <span class="label">Email</span>
+      <input class="input-field" type="email" placeholder="jake@example.com" />
+      <span class="label">Phone</span>
+      <input class="input-field" type="tel" placeholder="+1 (555) 000-0000" />
+    </div>
+
+    <div style="padding:8px 16px 24px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.04);border:1px solid rgba(111,231,255,0.12);border-radius:14px;padding:14px 16px;margin-bottom:14px;">
+        <div>
+          <div style="font-size:13px;color:rgba(111,231,255,0.6);">Total (4 riders)</div>
+          <div style="font-size:22px;font-weight:900;background:linear-gradient(90deg,#FF00E5,#6FE7FF);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">$596.00</div>
+        </div>
+        <div style="text-align:right;font-size:12px;color:rgba(200,220,255,0.6);">Wed, July 16<br>9:00 AM</div>
+      </div>
+      <button class="btn-primary" onclick="showScreen('screen-payment')">Continue to Payment →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- SCREEN: PAYMENT -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="screen" id="screen-payment">
+  <div class="screen-inner">
+    <div class="hero-header">
+      <button class="back-btn" style="position:absolute;top:40px;left:0;" onclick="showScreen('screen-booking')">‹ Back</button>
+      <div class="wordmark">Cowboys on Water</div>
+      <div class="wordmark-sub">Secure Payment</div>
+    </div>
+
+    <div class="section-title">🧾 Order Summary</div>
+    <div class="payment-summary">
+      <div class="pay-row"><span class="pay-label">🏄‍♂️ Class V Extreme Run</span><span class="pay-value">$149.00</span></div>
+      <div class="pay-row"><span class="pay-label">👥 4 Riders × $149</span><span class="pay-value">$596.00</span></div>
+      <div class="pay-row"><span class="pay-label">📅 Wed, July 16 · 9:00 AM</span><span class="pay-value" style="color:#6FE7FF;">Confirmed</span></div>
+      <div class="pay-row"><span class="pay-label">Tax (8%)</span><span class="pay-value">$47.68</span></div>
+      <div class="pay-row"><span class="pay-label" style="font-weight:800;color:#fff;">Total Due</span><span class="pay-total">$643.68</span></div>
+    </div>
+
+    <div class="section-title">💳 Pay With</div>
+    <div class="payment-methods">
+      <div class="pm-opt sel">
+        <div>💳</div>
+        <div class="pm-label">Card</div>
+      </div>
+      <div class="pm-opt">
+        <div>🍎</div>
+        <div class="pm-label">Apple Pay</div>
+      </div>
+      <div class="pm-opt">
+        <div>🅿️</div>
+        <div class="pm-label">PayPal</div>
+      </div>
+      <div class="pm-opt">
+        <div>🏦</div>
+        <div class="pm-label">Bank</div>
+      </div>
+    </div>
+
+    <div style="padding:0 16px 8px;">
+      <span class="label">Card Number</span>
+      <div class="card-input"><span style="color:rgba(111,231,255,0.6);">4242  4242  4242  4242</span><span style="font-size:22px;">💳</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+        <div>
+          <span class="label">Expiry</span>
+          <input class="input-field" type="text" placeholder="MM / YY" style="margin-bottom:0;"/>
+        </div>
+        <div>
+          <span class="label">CVV</span>
+          <input class="input-field" type="text" placeholder="• • •" style="margin-bottom:0;"/>
+        </div>
+      </div>
+      <span class="label">Name on Card</span>
+      <input class="input-field" type="text" placeholder="Jake Maverick"/>
+    </div>
+
+    <div style="padding:0 16px;margin-bottom:12px;">
+      <div style="background:rgba(111,231,255,0.06);border:1px solid rgba(111,231,255,0.15);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:10px;">
+        <span style="font-size:20px;">🔒</span>
+        <span style="font-size:12px;color:rgba(111,231,255,0.7);">256-bit SSL encryption. Your payment info is fully secure.</span>
+      </div>
+    </div>
+
+    <div style="padding:8px 16px 24px;">
+      <button class="btn-primary" onclick="showScreen('screen-confirm')">🤠 Confirm & Pay $643.68</button>
+      <div style="text-align:center;margin-top:12px;font-size:12px;color:rgba(111,231,255,0.5);">Cancel anytime 48 hrs before trip for full refund</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- SCREEN: CONFIRM (SUCCESS) -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="screen" id="screen-confirm">
+  <div class="screen-inner">
+    <div class="success-screen">
+      <div class="success-icon">🎉</div>
+      <div class="success-title">You're Booked!</div>
+      <div class="success-sub">Get ready for the ride of your life, cowboy. See you on the river! 🤠🌊</div>
+      <div class="confirm-box">
+        <div class="conf-row"><span class="conf-key">Trip</span><span class="conf-val">Class V Extreme Run</span></div>
+        <div class="conf-row"><span class="conf-key">Date</span><span class="conf-val">Wednesday, July 16</span></div>
+        <div class="conf-row"><span class="conf-key">Time</span><span class="conf-val">9:00 AM</span></div>
+        <div class="conf-row"><span class="conf-key">Riders</span><span class="conf-val">4 people</span></div>
+        <div class="conf-row"><span class="conf-key">Meeting Point</span><span class="conf-val">Cowboy Launch Pad</span></div>
+        <div class="conf-row"><span class="conf-key">Confirmation #</span><span class="conf-val" style="color:#FF00E5;">COW-2024-7842</span></div>
+        <div class="conf-row"><span class="conf-key">Total Paid</span><span class="conf-val" style="color:#6FE7FF;">$643.68</span></div>
+      </div>
+      <button class="btn-primary" style="margin-bottom:12px;" onclick="showScreen('screen-reminders')">🔔 Set Reminders</button>
+      <button class="btn-secondary" onclick="showScreen('screen-home')">Back to Home</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- SCREEN: GALLERY -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="screen" id="screen-gallery">
+  <div class="screen-inner">
+    <div class="hero-header">
+      <div class="wordmark">Cowboys on Water</div>
+      <div class="wordmark-sub">Photo Gallery</div>
+    </div>
+
+    <div style="display:flex;gap:8px;padding:16px 16px 4px;overflow-x:auto;">
+      <span class="tag" style="background:rgba(255,0,229,0.15);border-color:rgba(255,0,229,0.4);color:#FF00E5;flex-shrink:0;">All</span>
+      <span class="tag" style="flex-shrink:0;">Rafting</span>
+      <span class="tag" style="flex-shrink:0;">Kayaking</span>
+      <span class="tag" style="flex-shrink:0;">Camping</span>
+      <span class="tag" style="flex-shrink:0;">Wildlife</span>
+    </div>
+
+    <div class="section-title">📸 Adventure Shots</div>
+
+    <div class="gallery-grid">
+      <div class="gallery-item tall" style="background:linear-gradient(135deg,rgba(255,0,229,0.2),rgba(0,50,100,0.9));">
+        <div class="gal-emoji">🌊</div>
+        <div class="gal-label">Class V Rapid #4</div>
+        <div class="gal-badge"><span class="badge">EPIC</span></div>
+      </div>
+      <div class="gallery-item" style="background:linear-gradient(135deg,rgba(0,80,120,0.9),rgba(111,231,255,0.2));">
+        <div class="gal-emoji">🤠</div>
+        <div class="gal-label">Cowboy Crew</div>
+      </div>
+      <div class="gallery-item" style="background:linear-gradient(135deg,rgba(40,10,80,0.9),rgba(255,0,229,0.2));">
+        <div class="gal-emoji">🏔️</div>
+        <div class="gal-label">Canyon Views</div>
+      </div>
+      <div class="gallery-item" style="background:linear-gradient(135deg,rgba(0,50,80,0.9),rgba(111,231,255,0.15));">
+        <div class="gal-emoji">🚣‍♀️</div>
+        <div class="gal-label">Kayak Adventure</div>
+      </div>
+      <div class="gallery-item" style="background:linear-gradient(135deg,rgba(80,20,10,0.9),rgba(255,100,0,0.2));">
+        <div class="gal-emoji">🌅</div>
+        <div class="gal-label">Sunset Float</div>
+      </div>
+      <div class="gallery-item tall" style="background:linear-gradient(135deg,rgba(0,60,30,0.9),rgba(50,200,100,0.15));">
+        <div class="gal-emoji">🏕️</div>
+        <div class="gal-label">Night Camp</div>
+        <div class="gal-badge"><span class="badge">NEW</span></div>
+      </div>
+      <div class="gallery-item" style="background:linear-gradient(135deg,rgba(20,20,80,0.9),rgba(255,0,229,0.15));">
+        <div class="gal-emoji">🦅</div>
+        <div class="gal-label">River Wildlife</div>
+      </div>
+      <div class="gallery-item" style="background:linear-gradient(135deg,rgba(0,40,80,0.9),rgba(111,231,255,0.12));">
+        <div class="gal-emoji">💦</div>
+        <div class="gal-label">Splash Zone</div>
+      </div>
+    </div>
+
+    <div style="padding:20px 16px 24px;">
+      <button class="btn-secondary" onclick="showScreen('screen-booking')">📅 Book Your Adventure</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- SCREEN: REVIEWS -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="screen" id="screen-reviews">
+  <div class="screen-inner">
+    <div class="hero-header">
+      <div class="wordmark">Cowboys on Water</div>
+      <div class="wordmark-sub">Reviews & Ratings</div>
+    </div>
+
+    <div style="padding:16px 16px 0;">
+      <div class="rating-hero">
+        <div class="big-rating">4.9</div>
+        <div class="stars">⭐⭐⭐⭐⭐</div>
+        <div class="rating-count">312 verified reviews</div>
+        <div style="display:flex;gap:8px;margin-top:14px;">
+          <div style="flex:1;background:rgba(255,255,255,0.05);border-radius:10px;padding:10px;text-align:center;">
+            <div style="font-size:18px;font-weight:900;color:#FF00E5;">98%</div>
+            <div style="font-size:10px;color:rgba(111,231,255,0.6);margin-top:2px;">Would Return</div>
+          </div>
+          <div style="flex:1;background:rgba(255,255,255,0.05);border-radius:10px;padding:10px;text-align:center;">
+            <div style="font-size:18px;font-weight:900;color:#6FE7FF;">312</div>
+            <div style="font-size:10px;color:rgba(111,231,255,0.6);margin-top:2px;">Total Reviews</div>
+          </div>
+          <div style="flex:1;background:rgba(255,255,255,0.05);border-radius:10px;padding:10px;text-align:center;">
+            <div style="font-size:18px;font-weight:900;color:#FF00E5;">#1</div>
+            <div style="font-size:10px;color:rgba(111,231,255,0.6);margin-top:2px;">In Region</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">💬 Recent Reviews</div>
+
+    <div class="review-card">
+      <div class="rev-header">
+        <div>
+          <div class="rev-name">Taylor R.</div>
+          <div class="rev-date">July 10, 2024</div>
+        </div>
+        <span class="badge">VERIFIED</span>
+      </div>
+      <div class="rev-stars">⭐⭐⭐⭐⭐</div>
+      <div class="rev-text">"Absolute BEST experience of my life. The guides were incredible — professional, funny, and kept us safe through every single rapid. The Class V run had me screaming with pure joy!"</div>
+      <div class="rev-trip">🏄‍♂️ Class V Extreme Run</div>
+    </div>
+
+    <div class="review-card">
+      <div class="rev-header">
+        <div>
+          <div class="rev-name">Marcus & Fam</div>
+          <div class="rev-date">June 28, 2024</div>
+        </div>
+        <span class="badge">VERIFIED</span>
+      </div>
+      <div class="rev-stars">⭐⭐⭐⭐⭐</div>
+      <div class="rev-text">"Brought my whole family for the Sunset Float — kids aged 7, 10, and 13. All of them had a BLAST. The guides were amazing with the kids. The canyon views were breathtaking. 10/10!"</div>
+      <div class="rev-trip">🌅 Sunset Family Float</div>
+    </div>
+
+    <div class="review-card">
+      <div class="rev-header">
+        <div>
+          <div class="rev-name">Samantha K.</div>
+          <div class="rev-date">June 15, 2024</div>
+        </div>
+        <span class="badge">VERIFIED</span>
+      </div>
+      <div class="rev-stars">⭐⭐⭐⭐⭐</div>
+      <div class="rev-text">"The 2-Day River Camp exceeded all expectations. Sleeping under the stars next to the river, waking up to breakfast made by our guide, then hitting more rapids — pure magic. Book it."</div>
+      <div class="rev-trip">🏕️ 2-Day River Camp</div>
+    </div>
+
+    <div class="review-card">
+      <div class="rev-header">
+        <div>
+          <div class="rev-name">Devon P.</div>
+          <div class="rev-date">May 30, 2024</div>
+        </div>
+        <span class="badge">VERIFIED</span>
+      </div>
+      <div class="rev-stars">⭐⭐⭐⭐⭐</div>
+      <div class="rev-text">"The Kayak Canyon was epic. I was nervous being a beginner but the instructor walked me through everything. By the end I felt like a total pro. The canyon slot was absolutely stunning!"</div>
+      <div class="rev-trip">🚣‍♀️ Kayak Wild Canyon</div>
+    </div>
+
+    <div style="padding:16px 16px 24px;">
+      <button class="btn-primary" onclick="showScreen('screen-booking')">🤠 Book Your Trip Today</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- SCREEN: PROFILE -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="screen" id="screen-profile">
+  <div class="screen-inner">
+    <div class="hero-header">
+      <div class="wordmark">Cowboys on Water</div>
+      <div class="wordmark-sub">My Profile</div>
+    </div>
+
+    <div style="padding:16px 16px 0;">
+      <div class="profile-header">
+        <div class="avatar">🤠</div>
+        <div class="profile-name">Jake Maverick</div>
+        <div class="profile-email">jake.maverick@gmail.com</div>
+        <div style="margin-top:8px;"><span class="badge">🏆 River Veteran</span></div>
+        <div class="stat-row">
+          <div class="stat-box">
+            <div class="stat-num">7</div>
+            <div class="stat-lbl">Trips</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">42mi</div>
+            <div class="stat-lbl">Paddled</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">4.9⭐</div>
+            <div class="stat-lbl">Avg Rating</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">📋 My Activity</div>
+    <div style="background:rgba(255,255,255,0.03);border-radius:16px;margin:0 16px;overflow:hidden;border:1px solid rgba(111,231,255,0.1);">
+      <div class="menu-item" onclick="showScreen('screen-booking')">
+        <div class="menu-icon">📅</div>
+        <div class="menu-text">
+          <div class="menu-title">Upcoming Trips</div>
+          <div class="menu-desc">1 trip scheduled · July 16</div>
+        </div>
+        <div class="menu-arrow">›</div>
+      </div>
+      <div class="divider"></div>
+      <div class="menu-item" onclick="showScreen('screen-reminders')">
+        <div class="menu-icon">🔔</div>
+        <div class="menu-text">
+          <div class="menu-title">Notifications</div>
+          <div class="menu-desc">Reminders & updates</div>
+        </div>
+        <div class="menu-arrow">›</div>
+      </div>
+      <div class="divider"></div>
+      <div class="menu-item" onclick="showScreen('screen-reviews')">
+        <div class="menu-icon">⭐</div>
+        <div class="menu-text">
+          <div class="menu-title">My Reviews</div>
+          <div class="menu-desc">3 reviews written</div>
+        </div>
+        <div class="menu-arrow">›</div>
+      </div>
+      <div class="divider"></div>
+      <div class="menu-item" onclick="showScreen('screen-payment')">
+        <div class="menu-icon">💳</div>
+        <div class="menu-text">
+          <div class="menu-title">Payment Methods</div>
+          <div class="menu-desc">Visa •••• 4242</div>
+        </div>
+        <div class="menu-arrow">›</div>
+      </div>
+    </div>
+
+    <div class="section-title">📜 Trip History</div>
+    <div style="background:rgba(255,255,255,0.03);border-radius:16px;margin:0 16px;overflow:hidden;border:1px solid rgba(111,231,255,0.1);">
+      <div class="menu-item">
+        <div class="menu-icon">🏄‍♂️</div>
+        <div class="menu-text">
+          <div class="menu-title">Class V Extreme Run</div>
+          <div class="menu-desc">June 3, 2024 · ⭐⭐⭐⭐⭐</div>
+        </div>
+        <span class="badge" style="font-size:9px;">DONE</span>
+      </div>
+      <div class="divider"></div>
+      <div class="menu-item">
+        <div class="menu-icon">🏕️</div>
+        <div class="menu-text">
+          <div class="menu-title">2-Day River Camp</div>
+          <div class="menu-desc">April 18, 2024 · ⭐⭐⭐⭐⭐</div>
+        </div>
+        <span class="badge" style="font-size:9px;">DONE</span>
+      </div>
+      <div class="divider"></div>
+      <div class="menu-item">
+        <div class="menu-icon">🌅</div>
+        <div class="menu-text">
+          <div class="menu-title">Sunset Family Float</div>
+          <div class="menu-desc">Feb 22, 2024 · ⭐⭐⭐⭐⭐</div>
+        </div>
+        <span class="badge" style="font-size:9px;">DONE</span>
+      </div>
+    </div>
+
+    <div style="padding:20px 16px 24px;">
+      <button class="btn-secondary">🚪 Sign Out</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- SCREEN: REMINDERS / NOTIFICATIONS -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="screen" id="screen-reminders">
+  <div class="screen-inner">
+    <div class="hero-header">
+      <button class="back-btn" style="position:absolute;top:40px;left:0;" onclick="showScreen('screen-profile')">‹ Back</button>
+      <div class="wordmark">Cowboys on Water</div>
+      <div class="wordmark-sub">Reminders & Notifications</div>
+    </div>
+
+    <div class="section-title">🔔 Upcoming Alerts</div>
+
+    <div class="notif-card">
+      <div class="notif-top">
+        <div class="notif-title">🏄‍♂️ Trip Tomorrow!</div>
+        <div class="notif-time">Tomorrow</div>
+      </div>
+      <div class="notif-body">Your Class V Extreme Run departs at 9:00 AM. Meet at Cowboy Launch Pad. Wear your wetsuit!</div>
+    </div>
+
+    <div class="notif-card blue">
+      <div class="notif-top">
+        <div class="notif-title">📍 Directions Reminder</div>
+        <div class="notif-time">6 hrs before</div>
+      </div>
+      <div class="notif-body">Tap here to get directions to Cowboy Launch Pad — 12 miles from Tucson City Center.</div>
+    </div>
+
+    <div class="notif-card">
+      <div class="notif-top">
+        <div class="notif-title">🎒 Gear Checklist</div>
+        <div class="notif-time">1 day before</div>
+      </div>
+      <div class="notif-body">Don't forget: Sunscreen, water shoes, change of clothes, and a sense of adventure! All safety gear provided.</div>
+    </div>
+
+    <div class="notif-card blue">
+      <div class="notif-top">
+        <div class="notif-title">⭐ Leave a Review</div>
+        <div class="notif-time">After trip</div>
+      </div>
+      <div class="notif-body">How was your ride? Share your experience and help future cowboys find their adventure.</div>
+    </div>
+
+    <div class="section-title">⚙️ Notification Settings</div>
+    <div style="background:rgba(255,255,255,0.03);border-radius:16px;margin:0 16px;overflow:hidden;border:1px solid rgba(111,231,255,0.1);">
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="toggle-title">Trip Reminders</div>
+          <div class="toggle-desc">24 hr and 2 hr alerts</div>
+        </div>
+        <div class="toggle"></div>
+      </div>
+      <div class="divider"></div>
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="toggle-title">Booking Confirmations</div>
+          <div class="toggle-desc">Instant email & push</div>
+        </div>
+        <div class="toggle"></div>
+      </div>
+      <div class="divider"></div>
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="toggle-title">Weather Alerts</div>
+          <div class="toggle-desc">River conditions updates</div>
+        </div>
+        <div class="toggle"></div>
+      </div>
+      <div class="divider"></div>
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="toggle-title">Deals & New Trips</div>
+          <div class="toggle-desc">Promotions and new routes</div>
+        </div>
+        <div class="toggle off"></div>
+      </div>
+      <div class="divider"></div>
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="toggle-title">Review Requests</div>
+          <div class="toggle-desc">After each completed trip</div>
+        </div>
+        <div class="toggle"></div>
+      </div>
+    </div>
+
+    <div style="padding:20px 16px 24px;">
+      <button class="btn-primary" onclick="showScreen('screen-home')">🏠 Back to Home</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- SCREEN: MAP & DIRECTIONS -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="screen" id="screen-map">
+  <div class="screen-inner">
+    <div class="hero-header">
+      <div class="wordmark">Cowboys on Water</div>
+      <div class="wordmark-sub">Find Us</div>
+    </div>
+
+    <div style="padding:16px 16px 0;">
+      <div class="map-placeholder">
+        <div class="map-grid"></div>
+        <div class="map-pulse2"></div>
+        <div class="map-pulse"></div>
+        <div class="map-pin">📍</div>
+      </div>
+    </div>
+
+    <div style="padding:14px 16px 0;">
+      <button class="btn-primary">🗺️ Open in Maps</button>
+    </div>
+
+    <div class="info-card" style="margin-top:12px;">
+      <div class="info-row">
+        <div class="info-icon">📍</div>
+        <div class="info-text"><strong>Address</strong>4820 Cowboy Launch Rd, Canyon Falls, AZ 85614</div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon">🕐</div>
+        <div class="info-text"><strong>Hours</strong>Mon–Fri: 7:00 AM – 6:00 PM<br>Sat–Sun: 6:00 AM – 7:00 PM</div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon">📞</div>
+        <div class="info-text"><strong>Phone</strong>(520) 555-RAPID</div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon">✉️</div>
+        <div class="info-text"><strong>Email</strong>ride@whitewatercowboys.com</div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon">🚗</div>
+        <div class="info-text"><strong>Parking</strong>Free parking on site. Follow signs to "Cowboy Launch Pad".</div>
+      </div>
+    </div>
+
+    <div class="section-title">🚗 Getting Here</div>
+    <div style="background:rgba(255,255,255,0.03);border-radius:16px;margin:0 16px;overflow:hidden;border:1px solid rgba(111,231,255,0.1);">
+      <div class="menu-item">
+        <div class="menu-icon">🏙️</div>
+        <div class="menu-text">
+          <div class="menu-title">From Tucson</div>
+          <div class="menu-desc">12 miles · ~18 min via I-19 N</div>
+        </div>
+        <div class="menu-arrow">›</div>
+      </div>
+      <div class="divider"></div>
+      <div class="menu-item">
+        <div class="menu-icon">✈️</div>
+        <div class="menu-text">
+          <div class="menu-title">From TUS Airport</div>
+          <div class="menu-desc">18 miles · ~25 min</div>
+        </div>
+        <div class="menu-arrow">›</div>
+      </div>
+      <div class="divider"></div>
+      <div class="menu-item">
+        <div class="menu-icon">🏨</div>
+        <div class="menu-text">
+          <div class="menu-title">Nearest Hotels</div>
+          <div class="menu-desc">Canyon View Inn · 2 miles away</div>
+        </div>
+        <div class="menu-arrow">›</div>
+      </div>
+    </div>
+
+    <div style="padding:20px 16px 24px;">
+      <button class="btn-secondary" onclick="showScreen('screen-booking')">📅 Book a Trip</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function showScreen(id){
+  var s=document.querySelectorAll('.screen');
+  for(var i=0;i<s.length;i++){s[i].classList.remove('active');}
+  var el=document.getElementById(id);
+  if(el){el.classList.add('active');}
+  var t=document.querySelectorAll('.tab');
+  for(var j=0;j<t.length;j++){t[j].classList.remove('tabon');}
+  var bt=document.getElementById('tab-'+id.replace('screen-',''));
+  if(bt){bt.classList.add('tabon');}
+  window.scrollTo(0,0);
+}
+
+// Date cell selection
+document.querySelectorAll('.date-cell').forEach(function(cell){
+  cell.addEventListener('click',function(){
+    document.querySelectorAll('.date-cell').forEach(function(c){c.classList.remove('sel');});
+    this.classList.add('sel');
+  });
+});
+
+// Time cell selection
+document.querySelectorAll('.time-cell').forEach(function(cell){
+  cell.addEventListener('click',function(){
+    if(this.style.opacity==='0.4')return;
+    document.querySelectorAll('.time-cell').forEach(function(c){c.classList.remove('sel');});
+    this.classList.add('sel');
+  });
+});
+
+// Payment method selection
+document.querySelectorAll('.pm-opt').forEach(function(opt){
+  opt.addEventListener('click',function(){
+    document.querySelectorAll('.pm-opt').forEach(function(o){o.classList.remove('sel');});
+    this.classList.add('sel');
+  });
+});
+
+// Toggle switches
+document.querySelectorAll('.toggle').forEach(function(tog){
+  tog.addEventListener('click',function(){
+    this.classList.toggle('off');
+  });
+});
+
+// Service card selector in booking
+document.querySelectorAll('.service-card, .service-body').forEach(function(card){
+  // already handled by onclick
+});
+</script>
+<style>.screen{display:none!important}.screen.active{display:block!important}.tab.tabon{opacity:1!important;filter:brightness(1.4)}</style>
+<script>
+(function(){
+  function showScreen(id){
+    if(id && id.indexOf('screen-')!==0){id='screen-'+id;}
+    var s=document.querySelectorAll('.screen');
+    for(var i=0;i<s.length;i++){s[i].classList.remove('active');}
+    var el=document.getElementById(id)||document.querySelector('.screen[data-screen="'+id.replace('screen-','')+'"]');
+    if(el){el.classList.add('active');}
+    var t=document.querySelectorAll('.tab');
+    for(var j=0;j<t.length;j++){t[j].classList.remove('tabon');}
+    var bt=document.getElementById('tab-'+id.replace('screen-',''));
+    if(bt){bt.classList.add('tabon');}
+    window.scrollTo(0,0);
+  }
+  window.showScreen=showScreen;
+  document.addEventListener('DOMContentLoaded',function(){
+    // Make sure at least one screen is visible on load.
+    var screens=document.querySelectorAll('.screen');
+    if(screens.length){
+      var anyActive=document.querySelector('.screen.active');
+      if(!anyActive){screens[0].classList.add('active');}
+    }
+    // Backup: wire any element that references showScreen via data-nav too.
+    var navs=document.querySelectorAll('[data-nav]');
+    for(var k=0;k<navs.length;k++){
+      (function(n){n.addEventListener('click',function(){showScreen(n.getAttribute('data-nav'));});})(navs[k]);
+    }
+  });
+})();
+</script></body>
+</html>
